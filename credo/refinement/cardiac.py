@@ -86,7 +86,7 @@ def spect(z, g, fs, duration=24, blur=1.0, ratio=1.0, real=True):
         return sm
 
     a, b = cov(use > 0.90), cov(use < 0.1)
-    d, v = np.linalg.eigh(a + np.eye(2) * 1e-12)
+    d, v = np.linalg.eigh(a + np.eye(z.shape[1]) * 1e-12)
     U = v / np.sqrt(d[:, None, :])
     t, w = np.linalg.eigh(U.conj().transpose(0, 2, 1) @ b @ U)
     Q = U @ w

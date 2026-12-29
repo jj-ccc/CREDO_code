@@ -28,11 +28,14 @@ def main():
     p.add_argument("--source", choices=["Exchange", "AEP", "ETTh1", "PSM", "SWaT"])
     p.add_argument("--key", help="Benchmark input identifier used for deterministic random seeds")
     p.add_argument("--ts", type=Path, help="Optional 1D timestamp array")
+    p.add_argument("--fs", type=float, default=360, help="Waveform sampling rate in Hz (default 360)")
     args = p.parse_args()
     _paper_cpu()
     from .api import clean_file
 
-    y, _, mode = clean_file(args.dirty, args.out, source=args.source, key=args.key, ts=args.ts)
+    y, _, mode = clean_file(
+        args.dirty, args.out, source=args.source, key=args.key, ts=args.ts, fs=args.fs
+    )
     print(json.dumps(dict(mode=mode, shape=list(y.shape), output=str(args.out / "repaired.npy"))))
 
 

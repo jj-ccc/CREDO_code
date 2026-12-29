@@ -14,6 +14,7 @@ def clean_file(
     source: str | None = None,
     key: str | None = None,
     ts: str | Path | None = None,
+    fs: float = 360,
 ) -> tuple["np.ndarray", "np.ndarray", str]:
     """Repair one time-by-channel .npy matrix and return values, flags and route.
 
@@ -23,8 +24,10 @@ def clean_file(
 
     source selects the configuration for non-waveform data. key is the
     benchmark identifier used for deterministic seeds. ts can point to a
-    one-dimensional timestamp array. The waveform test uses the observed
-    signal alone, before source or key is considered.
+    one-dimensional timestamp array. fs is the waveform sampling rate in Hz.
+    If beat fitting fails its eligibility checks, a supplied source selects
+    the full pipeline. Without a source the observation is returned unchanged
+    and the route reports the reason.
 
     To match the paper's numerical kernels, source scripts/paper_env.sh
     before starting a Python session on Linux x86-64 with AVX2.
@@ -36,13 +39,19 @@ def clean_file(
     dirty, out = Path(dirty), Path(out)
     x = np.load(dirty)
     out.mkdir(parents=True, exist_ok=True)
+    mode = None
     if is_pulse(x):
         from .pulse import restore
 
-        y = restore(x)
-        flags = x != y
-        mode = "beat"
-    else:
+        y, info = restore(x, fs=fs, return_info=True)
+        if "skip" not in info:
+            flags = x != y
+            mode = "beat"
+        elif not source:
+            flags = np.zeros_like(x, dtype=bool)
+            mode = f"unchanged (beat skipped: {info['skip']}, no source profile)"
+
+    if mode is None:
         if not source:
             raise ValueError("Supply the source profile for a non-waveform input.")
         from .fit import fit

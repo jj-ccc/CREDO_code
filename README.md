@@ -86,6 +86,14 @@ python -m examples.visualize runs/C/NSTDB/118e00/rec_0 --channel 0 \
 
 The plot spans 720 samples. Its upper bound is exclusive. The reader preserves the first 25 minutes in mV at 360 Hz. Scoring uses minutes 5–25, centers each two-minute block separately in each series and uses a shared scale from the centered clean signal. The plot applies this centering before slicing.
 
+### Other pulse waveforms
+
+Use a time-by-channel matrix, including shape `(T, 1)` for a single channel. The optional `fs` argument to `clean_file` sets the sampling rate in Hz for cardiac filtering. It defaults to 360. For a 250 Hz recording, use `clean_file("pulse.npy", "runs/pulse", fs=250)` or `python -m credo pulse.npy --out runs/pulse --fs 250`. The fixed 10–34 Hz filter requires a sampling rate above 68 Hz.
+
+The waveform path fills gaps per channel before beat fitting and residual filtering. If the record is too short, lacks periodicity or has too few quiet beats, a supplied `source` selects the full multivariate pipeline. Without a source, the cleaner returns the original observations, marks no edits and reports the reason in the route name.
+
+Run the [six synthetic CPU tests](tests/test_pulse.py) with `python -m unittest discover -s tests -v`.
+
 ### Select another input
 
 ```bash
