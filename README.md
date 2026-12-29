@@ -76,7 +76,7 @@ CUDA_VISIBLE_DEVICES=1 python -m credo runs/mixed/dirty.npy --source ETTh1 --key
 python -m credo.evaluate --track B --clean data/ETTh1.csv --observed runs/mixed/dirty.npy --restored runs/mixed/fit/repaired.npy --fam runs/mixed/fam.npy --flags runs/mixed/fit/flags.npy
 ```
 
-On Linux x86-64 with AVX2, source [the paper environment](scripts/paper_env.sh) in the cleaner shell before starting Python. The original runs fixed NumPy, Numba, BLAS and PyTorch CPU dispatch. Different numerical kernels can change tied ranks, anchor membership and later predictions. Use a fresh output folder when changing this setting. Small differences can remain across GPU models or software versions.
+On Linux x86-64 with AVX2, the cleaning command also loads [the paper environment](scripts/paper_env.sh) automatically. Source it before launching Python when calling individual modules directly. The original runs fixed NumPy, Numba, BLAS and PyTorch CPU dispatch. Different numerical kernels can change tied ranks, anchor membership and later predictions. Use a fresh output folder when changing this setting. Small differences can remain across GPU models or software versions.
 
 For the whole-row example use `python -m credo runs/row/dirty.npy --source Exchange --key A/Exchange/r0.200/seed_1 --out runs/row/fit`. Use a separate output directory per input. Repeating a command reuses completed stages in that directory. A fresh directory starts a new run. The worker exits when it sees `STOP` inside its `vlm_service` directory.
 

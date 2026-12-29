@@ -3,8 +3,22 @@
 from argparse import ArgumentParser
 from pathlib import Path
 import json
-import numpy as np
-from .routing import is_pulse
+import os
+import platform
+import shlex
+
+
+def _paper_cpu():
+    """Set numerical kernels before NumPy, Numba and PyTorch are imported."""
+    if platform.system() != "Linux" or platform.machine() != "x86_64":
+        return
+    cpu = Path("/proc/cpuinfo")
+    if not cpu.is_file() or "avx2" not in cpu.read_text().split():
+        return
+    config = Path(__file__).resolve().parents[1] / "scripts" / "paper_env.sh"
+    for line in config.read_text().splitlines():
+        if line.startswith("export "):
+            os.environ.update(item.split("=", 1) for item in shlex.split(line)[1:])
 
 
 def main():
@@ -15,6 +29,10 @@ def main():
     p.add_argument("--key", help="Benchmark input identifier used for deterministic random seeds")
     p.add_argument("--ts", type=Path, help="Optional 1D timestamp array")
     args = p.parse_args()
+    _paper_cpu()
+    import numpy as np
+    from .routing import is_pulse
+
     x = np.load(args.dirty)
     args.out.mkdir(parents=True, exist_ok=True)
     if is_pulse(x):
