@@ -70,7 +70,12 @@ def fit(dirty, root, family, tag, art, pred, bank):
 
 
 def run(dirty, art, root, mode, proposal_files=None):
-    """Run the final repair stack. proposal_files optionally supplies already fitted expert files."""
+    """Turn the typed projections in art into a repaired matrix and edit flags.
+
+    Each stage reads its parent's output and records its decisions in meta.json.
+    proposal_files can supply predictions previously fitted to the same input.
+    Otherwise the scheduler fits just the experts requested for this route.
+    """
     dirty = Path(dirty).resolve()
     root = Path(root).resolve()
     art = Path(art).resolve()
@@ -96,6 +101,7 @@ def run(dirty, art, root, mode, proposal_files=None):
         for tag in needed(x, mode, opts["learners"]):
             bank[tag] = expert("learners", tag, pre)
     initial, info = stage("learners", art=art, parent=pre, proposals=bank)
+    # The learner output determines which alignment experts to evaluate.
     follow = {}
     for tag in plan(x, info, opts["alignment"]):
         if tag not in bank:
@@ -120,6 +126,7 @@ def run(dirty, art, root, mode, proposal_files=None):
                 paths["art"] = str(art)
         if strategy == "intermittent":
             paths.update(joint=bank["joint"], mvae=bank["mvae"])
+    # Local clock shifts need correspondence estimates before value refinement.
     if strategy == "clock" and motion in timing["clock"]:
         from .timing.correspondence import estimate
 
@@ -141,6 +148,7 @@ def run(dirty, art, root, mode, proposal_files=None):
         for tag in opts["continuity"]["aggregate"].get(dispatch, {}).get("names", []):
             row[tag] = expert("continuity", tag, track)
     joint, _ = stage("continuity", parent=track, proposals=row, upstream=dict(mode=mode))
+    # Keep the pre-review output available to the final gate.
     strategy_info = dict(strategy=strategy, dynamics=motion)
     spectral, _ = stage(
         "spectral",

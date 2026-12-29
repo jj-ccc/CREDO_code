@@ -1,51 +1,132 @@
 <p align="center"><img src="assets/cover.png" width="100%" alt="CREDO — Agentic Multivariate Time Series Cleaning via Credibility-Weighted Manifold Projection"></p>
 
 <p align="center"><strong>Yujia Chen · Rui Sun · Huayu Mai · Tianzhu Zhang · Yongdong Zhang · Feng Wu</strong></p>
-<p align="center"><a href="https://jj-ccc.github.io/CREDO/"><strong>Project page</strong></a> · <a href="#quick-start">Quick start</a> · <a href="results/benchmark.csv">Main table</a> · <a href="results/metrics.csv">Per-input scores</a> · <a href="prompts/system.txt">VLM prompt</a></p>
+<p align="center"><a href="https://jj-ccc.github.io/CREDO/"><strong>Project page</strong></a> · <a href="#quick-start">Quick start</a> · <a href="#benchmark">Results</a> · <a href="#one-input-at-a-time">Reproduce</a> · <a href="docs/pipeline.md">Method guide</a> · <a href="results/metrics.csv">Per-input scores</a> · <a href="prompts/system.txt">VLM prompt</a></p>
 
 ## What should a cleaner change?
 
-A short spike, a sustained sensor fault and a real change of operating state can all look surprising. CREDO estimates credibility from the contaminated series, learns masked projections, and combines local, cross-channel and temporal evidence before writing a change. The waveform branch is selected from signal statistics.
+A faulty sensor and a real operating change can both produce a sudden jump. CREDO estimates the credibility of each reading from the contaminated series, learns a manifold of plausible windows and uses local, temporal and visual evidence to decide how far to move each reading.
 
-<p align="center"><img src="assets/framework.png" width="100%" alt="CREDO method overview"></p>
+<p align="center"><img src="assets/psm.png" width="100%" alt="A PSM offset before and after repair, in window space and over time"></p>
+
+In this PSM example, 29 of 38 affected windows start outside the contour enclosing 90% of clean windows. All 38 end inside it after repair. The clean signal is used for this comparison only.
+
+## Benchmark
+
+| Track | Inputs | Settings won | Mean RMSE reduction |
+|:--|--:|--:|--:|
+| A · Whole rows | 130 | 5 / 5 | 55.47% |
+| B · Cell faults and time shifts | 120 | 24 / 24 | 33.85% |
+| C · ECG noise | 12 | 1 / 1 | 75.45% |
+| **Overall** | **262** | **30 / 30** | **38.84%** |
+
+<p align="center"><a href="https://jj-ccc.github.io/CREDO/#results"><img src="assets/benchmark.svg" alt="All 30 setting-level RMSE reductions against the best of 18 competitors" width="100%"></a></p>
+
+Each bar compares CREDO with the strongest of 18 competitors **after** averaging RMSE on the same inputs. All 30 settings carry equal weight. R0 retains observed values and linearly fills missing readings.
+
+[Interactive comparisons](https://jj-ccc.github.io/CREDO/#results) · [Signal examples](https://jj-ccc.github.io/CREDO/#examples) · [Main table](results/benchmark.csv) · [Input scores](results/per_input.csv)
 
 ## Quick start
 
-Run the commands from the repository root on Linux with Python 3.11. The small CPU example fits the masked VAE on a synthetic series with a known query interval. It is a projection demonstration. The full benchmark commands follow below.
+| Goal | Entry point | What you need |
+|---|---|---|
+| Rebuild the table | [benchmark.py](scripts/benchmark.py) | Python 3.11 and the included scores |
+| Inspect a masked projection | [projection.py](examples/projection.py) | CPU and the Python dependencies |
+| Reproduce an input | [reproduce.py](examples/reproduce.py) | Local data, plus CUDA and a vision worker for Tracks A and B |
+| Plot a repair | [visualize.py](examples/visualize.py) | One completed run |
+
+Run these commands from the repository root. The table command uses only the Python standard library.
+
+```bash
+git clone https://github.com/jj-ccc/CREDO_code.git
+cd CREDO_code
+python scripts/benchmark.py --out runs/table.csv
+```
+
+For the examples, use Linux and Python 3.11. Install the dependencies once.
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m examples.projection
+python -m examples.projection --figure runs/projection.svg
 ```
 
-The output is `runs/example.npz`. The scoring step is separate from fitting. Each cleaning invocation takes only the contaminated matrix and its input identifier, with optional timestamps and a source configuration.
+<p align="center"><img src="assets/projection.svg" width="100%" alt="CPU example with a known offset, its masked VAE projection and a strip of initial credibility"></p>
 
-### Reproduce a complete ECG input on CPU
+The CPU example adds a bias of 1.4 to channel 0 at steps 456–491. The VAE sees the surrounding channels and context during projection. The query interval is supplied so this example isolates reconstruction. In our run its RMSE fell from **1.3988 to 0.1343**. The blue strip shows initial credibility.
+
+```python
+import numpy as np
+
+with np.load("runs/example.npz") as trial:
+    query = (slice(456, 492), 0)
+    for name in ("observed", "projected"):
+        residual = trial[name][query] - trial["clean"][query]
+        print(name, np.sqrt(np.mean(residual ** 2)))
+```
+
+## One input at a time
+
+[The example runner](examples/reproduce.py) reads identifiers from the 262-row manifest. It prints each command and records measured scores, archived scores and differences in `metrics.json`. Only the preparation and evaluation steps use the clean reference.
+
+### Reproduce an ECG record on CPU
 
 Obtain `118e00.hea` and `118e00.dat` from the [Noise Stress Test Database](https://physionet.org/content/nstdb/1.0.0/) and `118.hea` and `118.dat` from the [MIT-BIH Arrhythmia Database](https://physionet.org/content/mitdb/1.0.0/). Keep the downloaded files under `data/nstdb` and `data/mitdb`. Use the same layout for the other eleven records.
 
 ```bash
-python -m credo.data.nstdb data/nstdb/118e00 --reference data/mitdb/118 --out runs/118e00
-python -m credo runs/118e00/dirty.npy --out runs/118e00/fit
-python -m credo.evaluate --track C --clean runs/118e00/clean.npy --observed runs/118e00/dirty.npy --restored runs/118e00/fit/repaired.npy --flags runs/118e00/fit/flags.npy
+python -m examples.reproduce --key C/NSTDB/118e00/rec_0
+python -m examples.visualize runs/C/NSTDB/118e00/rec_0 --channel 0 \
+    --start 108000 --stop 108720 --out runs/ecg.svg
 ```
 
-For 118e00 the archive gives **R0 6.242653** and **CREDO 1.252212**. The signals are sampled at 360 Hz. The reader preserves the initial 25 minutes in mV. Scoring uses minutes 5–25, centers each two-minute block independently in each series and scales by the centered clean channel's 1.4826 MAD. An uncentered RMSE measures something different.
+| 118e00 · whole record | R0 | CREDO |
+|---|---:|---:|
+| Scored RMSE | 6.242653 | 1.252212 |
+
+The plot spans 720 samples. Its upper bound is exclusive. The reader preserves the first 25 minutes in mV at 360 Hz. Scoring uses minutes 5–25, centers each two-minute block separately in each series and uses a shared scale from the centered clean signal. The plot applies this centering before slicing.
+
+### Select another input
+
+```bash
+# List the available scenarios and seeds for a dataset
+python -m examples.reproduce --list B/ETTh1
+
+# Inspect the three commands without loading data or models
+python -m examples.reproduce --key B/ETTh1/mixed_r20/test_100 --dry-run
+
+# Generate a noisy matrix on CPU using the local source file
+python -m examples.reproduce --key B/ETTh1/mixed_r20/test_100 --prepare-only
+```
+
+With the [GPU worker](#full-multi-agent-runs) running, omit `--prepare-only` to fit and repair. Use `--score-only` to evaluate an existing run. The runner appends the key to `--out`, which defaults to `runs`. A new output root gives a fresh run.
+
+```text
+runs/B/ETTh1/mixed_r20/test_100/
+├── dirty.npy                 observed time × channel matrix
+├── fam.npy                   family labels for scoring
+├── event.npy, tier.npy       Track B event IDs and difficulty
+├── fit/
+│   ├── route.json            observed statistics and selected rule
+│   ├── repaired.npy          final values in input units
+│   └── flags.npy             edit decisions
+└── metrics.json              measured and published scores
+```
+
+[Detailed commands and scoring conventions](docs/reproduction.md) · [How the code maps to the method](docs/pipeline.md)
 
 ## Preparing the benchmark
 
-Store a clean, time-by-channel matrix locally. A `.npy` matrix is accepted for every source. The generator also reads the ETTh1 CSV and the processed SHoTClean `.data` layout, taking the truth columns following the timestamp and observation columns. Keep timestamp order and all channels.
+Use `--data` to change the input directory or `--clean` to point to an existing clean matrix on Tracks A and B. The generator accepts numeric `.npy` arrays in time-by-channel order. For SHoTClean `.data` files it reads the truth columns following the timestamp and observation columns.
 
-|Source|Steps × channels|Input|
-|---|---:|---|
-|Exchange|7,588 × 8|SHoTClean `exchange/exchange.data`|
-|AEP|19,735 × 21|SHoTClean `UCI/AEP.data`|
-|ETTh1|17,420 × 7|[ETDataset](https://github.com/zhouhaoyi/ETDataset) `ETTh1.csv`, drop the date column|
-|PSM|132,481 × 25|SHoTClean `PSM/PSM.data`, train split|
-|SWaT|14,996 × 26|Request July 2019 v2 from [iTrust](https://itrust.sutd.edu.sg/itrust-labs_datasets/), apply SHoTClean's 26-sensor export locally|
-|Pulse recordings|540,000 × 2|WFDB records 118 and 119 at six noise levels|
+| Source | Steps × channels | Default path | Where to obtain it |
+|---|---:|---|---|
+| Exchange | 7,588 × 8 | `data/exchange.data` | SHoTClean `exchange/exchange.data` |
+| AEP | 19,735 × 21 | `data/AEP.data` | SHoTClean `UCI/AEP.data` |
+| ETTh1 | 17,420 × 7 | `data/ETTh1.csv` | [ETDataset](https://github.com/zhouhaoyi/ETDataset) with the date column |
+| PSM | 132,481 × 25 | `data/PSM.data` | SHoTClean `PSM/PSM.data`, train split |
+| SWaT | 14,996 × 26 | `data/SWaT.npy` | [iTrust](https://itrust.sutd.edu.sg/itrust-labs_datasets/), July 2019 v2, SHoTClean's 26-sensor export |
+| ECG | 540,000 × 2 | `data/nstdb/` and `data/mitdb/` | [WFDB records](#reproduce-an-ecg-record-on-cpu) |
 
 SWaT and WADI readings are excluded from this repository. For Track B SWaT, run `python -m credo.data.swat_mask data/swat.xlsx --out data/exclusion.npy` on the licensed workbook and pass `--anomaly data/exclusion.npy` to the generator. Its exclusion mask is used only in fault placement.
 
@@ -56,7 +137,7 @@ python -m credo.data.generate data/exchange.data --source Exchange --scenario r0
 python -m credo.data.generate data/ETTh1.csv --source ETTh1 --scenario mixed_r20 --seed 100 --out runs/mixed
 ```
 
-Track A uses whole-row Gaussian perturbations with independent Python and NumPy streams. Track B includes spikes, noise bursts, stuck values, offsets, drifts, contextual faults, gaps and lags. The generator records `fam.npy` and, for Track B, `tier.npy` and `event.npy` for scoring only. [Source settings](configs/sources.json), [injection parameters](credo/data/settings.py) and [realization identifiers](results/per_input.csv) specify the benchmark. Track A test seeds are 1–10. Standard Track B development seeds are 0–2 and test seeds are 100–104. Lags are held out. Use the exact input key from the CSV for deterministic self-supervision.
+Track A perturbs whole rows. Track B injects individual or mixed faults, including spikes, bursts, stuck readings, offsets, drifts, contextual errors, missing values and time shifts. [The injection guide](docs/reproduction.md#fault-generation) lists the scenarios, seeds and label files.
 
 ## Full multi-agent runs
 
@@ -80,17 +161,30 @@ On Linux x86-64 with AVX2, the cleaning command also loads [the paper environmen
 
 For the whole-row example use `python -m credo runs/row/dirty.npy --source Exchange --key A/Exchange/r0.200/seed_1 --out runs/row/fit`. Use a separate output directory per input. Repeating a command reuses completed stages in that directory. A fresh directory starts a new run. The worker exits when it sees `STOP` inside its `vlm_service` directory.
 
-### Frozen rules
+## Inside CREDO
 
-The [router](credo/routing.py) tests recurrence ρ ≥ 0.15 and energy concentration κ ≥ 0.70 before using a source profile. Row selection uses η ≥ 0.50. The fusion trigger is 0.00385484 and the stuck-value check is 0.05786673. The active projection α is the second entry of each selected `configs` tuple in the source JSON.
+<p align="center"><img src="assets/framework.png" width="100%" alt="Learning credibility, projecting typed faults and controlling how much to write back"></p>
 
-|Source|Fused evidence|VAE or row|
-|---|---:|---:|
-|Exchange|0.40|0.01|
-|AEP and SWaT|0.10|0.05|
-|ETTh1 and PSM|0.05|0.05|
+| Step | What to inspect | Source |
+|---|---|---|
+| Estimate credibility | Local shape, runs, noise, cross-channel residuals and sparse residuals | [Five probes](credo/manifold/part_a/probes.py) |
+| Learn plausible windows | Masked VAE fits and agent evidence shared by subsequent projections | [Manifold fitting](credo/fit.py) |
+| Choose a repair rule | Waveform recurrence, row evidence and the fraction of suspicious cells | [Routing](credo/routing.py) |
+| Restore the signal | Candidate repairs, alignment, continuity, spectral review and final decisions | [Repair stages](credo/repair.py) |
 
-For the original waveform runs the upstream α values were 0.20 on 118 and 0.40 on 119. The public pulse path projects the observed stream directly and applies residual and cardiac refinement. The historical α values are included for traceability. No record identifier participates in branch selection.
+The [method guide](docs/pipeline.md) follows these decisions from the first reading to the saved arrays. To use the same cleaner in Python, pass the contaminated matrix path and a dedicated output directory.
+
+```python
+from credo import clean_file
+
+values, flags, route = clean_file(
+    "runs/mixed/dirty.npy",
+    "runs/mixed/fit",
+    source="ETTh1",
+    key="B/ETTh1/mixed_r20/test_100",
+)
+print(route, values.shape, flags.sum())
+```
 
 ### Visual review
 
@@ -108,9 +202,7 @@ For the original waveform runs the upstream α values were 0.20 on 118 and 0.40 
 |[AegisTS logs](results/aegists_log.csv)|Operator memory errors, IPOPT availability and final actions. Unknown means the underlying log was unavailable.|
 |[Training](configs/training.json) · [Refinement](configs/refinement.json)|Expert seeds, training budgets and the final combination policy|
 
-`python scripts/benchmark.py --out runs/table.csv` aggregates the archived per-input scores. It does not train models. The method diagram and repair illustration are static paper figures. [The project page](https://jj-ccc.github.io/CREDO/) contains the interactive views. The package includes CREDO, noise generation and evaluation. Competing implementations and ablation experiments are outside its scope.
-
-<p align="center"><img src="assets/psm.png" width="90%" alt="Example repair on PSM"></p>
+Rebuild both the table and the overview graphic with `python scripts/benchmark.py --out runs/table.csv --figure runs/benchmark.svg`. Plotting uses Matplotlib. The release covers CREDO, corruption generation and scoring.
 
 ## License
 

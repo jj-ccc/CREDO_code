@@ -30,31 +30,9 @@ def main():
     p.add_argument("--ts", type=Path, help="Optional 1D timestamp array")
     args = p.parse_args()
     _paper_cpu()
-    import numpy as np
-    from .routing import is_pulse
+    from .api import clean_file
 
-    x = np.load(args.dirty)
-    args.out.mkdir(parents=True, exist_ok=True)
-    if is_pulse(x):
-        from .pulse import restore
-
-        y = restore(x)
-        flags = x != y
-        mode = "beat"
-    else:
-        if not args.source:
-            p.error("Supply the source profile for a non-waveform input.")
-        from .fit import fit
-        from .repair import run
-
-        key = args.key or ("local/" + args.source + "/observation/input")
-        if Path(key).is_absolute() or ".." in Path(key).parts:
-            p.error("The input identifier must be relative")
-        ts = np.load(args.ts) if args.ts else None
-        art, mode = fit(args.dirty, args.out, args.source, key, ts)
-        y, flags = run(args.dirty, art, args.out / "repair", mode)
-    np.save(args.out / "repaired.npy", y)
-    np.save(args.out / "flags.npy", flags)
+    y, _, mode = clean_file(args.dirty, args.out, source=args.source, key=args.key, ts=args.ts)
     print(json.dumps(dict(mode=mode, shape=list(y.shape), output=str(args.out / "repaired.npy"))))
 
 

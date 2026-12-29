@@ -25,6 +25,12 @@ def energy(X):
 
 
 def statistics(X):
+    """Return peak recurrence, its lag and energy share of the top fifth.
+
+    The autocorrelation is computed on a smoothed derivative-energy series.
+    Its strongest local maximum supplies the recurrence score. The energy
+    share distinguishes short pulses from sustained oscillations.
+    """
     e = energy(X)
     n = len(e)
     hi = min(LAG_MAX, n // 4)

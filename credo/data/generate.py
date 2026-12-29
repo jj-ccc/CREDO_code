@@ -11,6 +11,7 @@ SOURCES = json.loads((Path(__file__).resolve().parents[2] / "configs/sources.jso
 
 
 def load_clean(path):
+    """Read truth columns in source order, excluding timestamps."""
     path = Path(path)
     if path.suffix == ".npy":
         return np.load(path).astype(float)
@@ -43,6 +44,12 @@ def row_noise(x, rate, seed):
 
 
 def faults(x, source, scenario, seed, anomaly=None, scales=None):
+    """Inject cell faults and retain family, event and difficulty labels.
+
+    The source, scenario and replicate seed determine placement. For SWaT,
+    the exclusion mask keeps synthetic faults away from recorded events.
+    Labels stay with the evaluator and are never passed to the cleaner.
+    """
     meta = SOURCES[source]
     if anomaly is None:
         if source == "SWaT":

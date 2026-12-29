@@ -18,11 +18,19 @@ def interpolate(x):
 
 
 def center_ecg(x):
+    """Remove each two-minute block mean per lead over minutes 5 through 25."""
     z = x[108000:540000].astype(float).reshape(10, 43200, -1)
     return (z - z.mean(1, keepdims=True)).reshape(432000, -1)
 
 
 def score(track, clean, observed, restored, fam=None, flags=None):
+    """Measure errors in raw units (A) or clean-channel MAD units (B and C).
+
+    fam labels synthetic faults with nonnegative IDs. flags is the cleaner's
+    edit mask. Detection excludes gaps and finite corruptions at or below
+    0.05 scale units. RMSE includes those positions. FMR and FMR_005 are
+    percentages on clean positions, while F1 is a fraction.
+    """
     if track == "C":
         clean, observed, restored = map(center_ecg, (clean, observed, restored))
         if flags is not None:

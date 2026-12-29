@@ -48,6 +48,7 @@ def project(observed, epochs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--epochs", type=int, default=2)
+    parser.add_argument("--figure", type=Path, help="Also render channel 0 as SVG, PNG or PDF")
     parser.add_argument("--out", type=Path, default=Path("runs/example.npz"))
     args = parser.parse_args()
     torch.set_num_threads(2)
@@ -60,6 +61,22 @@ def main():
         error = x[456:492, 0] - clean[456:492, 0]
         print(f"{label} RMSE in the query interval: {np.sqrt(np.mean(error**2)):.4f}")
     print(f"Saved {args.out}")
+    if args.figure:
+        from examples.visualize import plot_window
+
+        ix = (slice(370, 571), 0)
+        plot_window(
+            observed[ix],
+            result[ix],
+            clean[ix],
+            pi[ix],
+            370,
+            args.figure,
+            title="A masked projection   /   Channel 0",
+            focus=(456, 492),
+            stripe_label="Initial credibility",
+            estimate_name="Projected",
+        )
 
 
 if __name__ == "__main__":

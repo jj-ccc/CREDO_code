@@ -12,6 +12,11 @@ from .candidates import candidates
 
 
 def project(x, ts, opts, folder, state, judges=None, cache=None):
+    """Project with an existing manifold and return the segment description.
+
+    Candidate discovery and the final projection share weights. Later passes
+    can add judge scores and cached estimates without training the VAE again.
+    """
     folder.mkdir(parents=True, exist_ok=True)
     if not list(folder.glob("repaired_centred_*.npy")):
         for pattern in ("state_r2s*.npz", "model_r2_seed*", "a6_judged.pkl"):
@@ -35,6 +40,12 @@ def project(x, ts, opts, folder, state, judges=None, cache=None):
 
 
 def fit(dirty, folder, source, key, ts=None):
+    """Fit the input-specific evidence and select a projection rule.
+
+    dirty contains only observed values. The key names the input for seeded
+    routines. The returned directory contains the typed segment projections
+    consumed by repair.run. route.json records the decision statistics.
+    """
     root = folder.resolve()
     cfg = config(source)
     x = np.asarray(np.load(dirty), dtype=float)
@@ -63,6 +74,7 @@ def fit(dirty, folder, source, key, ts=None):
     j.parent.mkdir(parents=True, exist_ok=True)
     if not j.exists():
         cpu.run_cell(job)
+    # Scan once before computing the temporal judge on the candidate set.
     scan = dict(cfg["candidate_scan"], rpca=job["rpca"])
     project(x, ts, scan, root / "scan", state)
     gpu.BENCH = str(root)
@@ -83,6 +95,7 @@ def fit(dirty, folder, source, key, ts=None):
     opts = cfg[mode].copy()
     if mode == "fwide" and route["disabled_stuck"]:
         opts.update(type_gate=True, type_odds_per_channel=route["disabled_stuck"])
+    # Only cell-level modes need proposals for individual gaps.
     cache = root / "candidates"
     if mode != "rowonly" and not (cache / "holes.json").exists():
         preliminary = {k: v for k, v in opts.items() if k not in ("nat_veto", "scale_detect", "s6")}

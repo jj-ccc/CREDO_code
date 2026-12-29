@@ -1,0 +1,59 @@
+"""File-based Python interface to the same repair stages as the command line."""
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import numpy as np
+
+
+def clean_file(
+    dirty: str | Path,
+    out: str | Path,
+    *,
+    source: str | None = None,
+    key: str | None = None,
+    ts: str | Path | None = None,
+) -> tuple["np.ndarray", "np.ndarray", str]:
+    """Repair one time-by-channel .npy matrix and return values, flags and route.
+
+    Use a separate output directory for each input. Reusing it resumes the
+    fitted stages of that input. The arrays are also written to repaired.npy
+    and flags.npy for use by the stand-alone evaluator.
+
+    source selects the configuration for non-waveform data. key is the
+    benchmark identifier used for deterministic seeds. ts can point to a
+    one-dimensional timestamp array. The waveform test uses the observed
+    signal alone, before source or key is considered.
+
+    To match the paper's numerical kernels, source scripts/paper_env.sh
+    before starting a Python session on Linux x86-64 with AVX2.
+    """
+    import numpy as np
+
+    from .routing import is_pulse
+
+    dirty, out = Path(dirty), Path(out)
+    x = np.load(dirty)
+    out.mkdir(parents=True, exist_ok=True)
+    if is_pulse(x):
+        from .pulse import restore
+
+        y = restore(x)
+        flags = x != y
+        mode = "beat"
+    else:
+        if not source:
+            raise ValueError("Supply the source profile for a non-waveform input.")
+        from .fit import fit
+        from .repair import run
+
+        key = key or ("local/" + source + "/observation/input")
+        if Path(key).is_absolute() or ".." in Path(key).parts:
+            raise ValueError("The input identifier must be relative")
+        timestamps = np.load(ts) if ts else None
+        art, mode = fit(dirty, out, source, key, timestamps)
+        y, flags = run(dirty, art, out / "repair", mode)
+    np.save(out / "repaired.npy", y)
+    np.save(out / "flags.npy", flags)
+    return y, flags, mode
