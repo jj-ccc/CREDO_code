@@ -1,0 +1,52 @@
+{
+  "Exchange": {
+    "id": 1,
+    "period": null,
+    "splits": null,
+    "constant_channels": []
+  },
+  "AEP": {
+    "id": 2,
+    "period": 141,
+    "splits": null,
+    "constant_channels": []
+  },
+  "ETTh1": {
+    "id": 5,
+    "period": 48,
+    "splits": {
+      "train": [
+        0,
+        8640
+      ],
+      "val": [
+        8640,
+        11520
+      ],
+      "test": [
+        11520,
+        14400
+      ],
+      "rest": [
+        14400,
+        17420
+      ]
+    },
+    "constant_channels": []
+  },
+  "PSM": {
+    "id": 3,
+    "period": null,
+    "splits": null,
+    "constant_channels": []
+  },
+  "SWaT": {
+    "id": 4,
+    "period": null,
+    "splits": null,
+    "constant_channels": [
+      16,
+      25
+    ]
+  }
+}

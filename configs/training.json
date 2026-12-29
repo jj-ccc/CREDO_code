@@ -1,0 +1,365 @@
+{
+  "continuity": {
+    "local": {
+      "seed": 3821,
+      "context": 9,
+      "width": 64,
+      "batch": 160,
+      "steps": 3200,
+      "segment": 768,
+      "kl": 0.0009,
+      "aux": 0.024,
+      "beta": 0.45,
+      "lr": 0.0015,
+      "maxgap": 9,
+      "coupled": false
+    },
+    "linked": {
+      "seed": 23818,
+      "context": 13,
+      "width": 80,
+      "batch": 160,
+      "steps": 4000,
+      "segment": 1024,
+      "kl": 0.0009,
+      "aux": 0.024,
+      "beta": 0.45,
+      "lr": 0.0015,
+      "maxgap": 9,
+      "coupled": true
+    },
+    "smooth": {
+      "seed": 9098,
+      "context": 6,
+      "width": 48,
+      "batch": 160,
+      "steps": 2400,
+      "segment": 640,
+      "kl": 0.0009,
+      "aux": 0.04,
+      "beta": 0.2,
+      "lr": 0.0015,
+      "maxgap": 9,
+      "coupled": false
+    },
+    "pair1": {
+      "seed": 8384,
+      "context": 13,
+      "width": 80,
+      "batch": 160,
+      "steps": 4000,
+      "segment": 896,
+      "kl": 0.0009,
+      "aux": 0.024,
+      "beta": 0.45,
+      "lr": 0.0015,
+      "maxgap": 9,
+      "coupled": true
+    },
+    "pair2": {
+      "seed": 91371,
+      "context": 13,
+      "width": 80,
+      "batch": 160,
+      "steps": 4000,
+      "segment": 1152,
+      "kl": 0.0009,
+      "aux": 0.024,
+      "beta": 0.45,
+      "lr": 0.0015,
+      "maxgap": 9,
+      "coupled": true
+    }
+  },
+  "learners": {
+    "mvae": {
+      "seed": 1943,
+      "steps": 2400,
+      "length": 256,
+      "batch": 24,
+      "width": 96,
+      "beta": 0.003,
+      "lr": 0.0012,
+      "row": false
+    },
+    "temporal": {
+      "seed": 4801,
+      "steps": 8400,
+      "length": 512,
+      "batch": 48,
+      "width": 64,
+      "beta": 0.0015,
+      "lr": 0.0012,
+      "row": false,
+      "per": 160
+    },
+    "temporal2": {
+      "seed": 9037,
+      "steps": 11200,
+      "length": 768,
+      "batch": 32,
+      "width": 64,
+      "beta": 0.003,
+      "lr": 0.0012,
+      "row": false,
+      "per": 240,
+      "segment": 1728,
+      "key": "|long"
+    },
+    "local": {
+      "seed": 6853,
+      "steps": 9600,
+      "length": 224,
+      "batch": 64,
+      "width": 64,
+      "beta": 0.002,
+      "lr": 0.0012,
+      "row": false,
+      "per": 570,
+      "segment": 1792,
+      "key": "|local"
+    },
+    "traj": {
+      "seed": 3491,
+      "steps": 7200,
+      "length": 192,
+      "batch": 72,
+      "width": 64,
+      "beta": 0.007,
+      "lr": 0.0011,
+      "row": false,
+      "per": 2580,
+      "segment": 1536,
+      "cutoff": 3.5
+    },
+    "traj2": {
+      "seed": 5901,
+      "steps": 7200,
+      "length": 256,
+      "batch": 64,
+      "width": 64,
+      "beta": 0.035,
+      "lr": 0.0011,
+      "row": false,
+      "per": 2950,
+      "segment": 2304,
+      "cutoff": 9.0
+    },
+    "context": {
+      "seed": 4093,
+      "steps": 9600,
+      "length": 320,
+      "batch": 40,
+      "width": 64,
+      "beta": 0.003,
+      "lr": 0.0011,
+      "row": false,
+      "context": true,
+      "per": 56,
+      "per_kind": {
+        "splice": 1250,
+        "stuck": 150,
+        "level": 166,
+        "ramp": 210
+      },
+      "cls": 0.085,
+      "cutoff": 0.8,
+      "segment": 1792,
+      "key": "|context"
+    },
+    "context2": {
+      "seed": 1139,
+      "steps": 9600,
+      "length": 480,
+      "batch": 32,
+      "width": 64,
+      "beta": 0.0015,
+      "lr": 0.0012,
+      "row": false,
+      "context": true,
+      "per": 100,
+      "per_kind": {
+        "splice": 860,
+        "stuck": 230,
+        "level": 400,
+        "ramp": 460
+      },
+      "cls": 0.22,
+      "cutoff": 0.28,
+      "segment": 2304,
+      "key": "|context2"
+    },
+    "noise2": {
+      "seed": 3801,
+      "steps": 8000,
+      "length": 320,
+      "batch": 64,
+      "width": 64,
+      "beta": 0.003,
+      "lr": 0.0012,
+      "row": false,
+      "per": 2000,
+      "segment": 2304,
+      "pilot": true
+    }
+  },
+  "alignment": {
+    "joint": {
+      "params": {
+        "mode": "marginal",
+        "length": 512,
+        "iterations": 170,
+        "seed": 4721
+      }
+    },
+    "innovation": {
+      "params": {
+        "mode": "transient",
+        "length": 512,
+        "iterations": 140,
+        "seed": 1715
+      }
+    },
+    "state": {
+      "width": 64,
+      "segment": 2048,
+      "steps": 8800,
+      "length": 512,
+      "batch": 48,
+      "lr": 0.0013,
+      "negative": 0.15,
+      "beta": 1.2,
+      "class_weight": 0.21,
+      "per": 170,
+      "seed": 5157,
+      "key": "|state"
+    },
+    "state2": {
+      "width": 64,
+      "segment": 3072,
+      "steps": 9600,
+      "length": 384,
+      "batch": 48,
+      "lr": 0.0013,
+      "negative": 0.22,
+      "beta": 0.48,
+      "class_weight": 0.25,
+      "per": 90,
+      "seed": 7179,
+      "key": "|state2",
+      "per_kind": {
+        "splice": 500,
+        "stuck": 160,
+        "level": 140
+      }
+    },
+    "ensemble": {
+      "row": false,
+      "batch": 96,
+      "history": 1536,
+      "cov": 6
+    },
+    "far": {
+      "row": false,
+      "batch": 96,
+      "history": 2048,
+      "cov": 0
+    },
+    "cycle": {
+      "length": 384,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 2847,
+      "segment": 2048,
+      "peers": false,
+      "width": 64,
+      "beta": 2.0,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "cycleB": {
+      "length": 384,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 50172,
+      "segment": 1536,
+      "peers": false,
+      "width": 64,
+      "beta": 2.0,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "cycleC": {
+      "length": 384,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 36189,
+      "segment": 3072,
+      "peers": false,
+      "width": 64,
+      "beta": 2.0,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "cycleD": {
+      "length": 384,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 7361,
+      "segment": 2560,
+      "peers": false,
+      "width": 48,
+      "beta": 1.35,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "cycleE": {
+      "length": 384,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 5221,
+      "segment": 1792,
+      "peers": false,
+      "width": 64,
+      "beta": 3.0,
+      "cap": 17.0,
+      "aux": 0.05
+    },
+    "cycleFast": {
+      "length": 288,
+      "batch": 64,
+      "steps": 6000,
+      "seed": 18456,
+      "segment": 1792,
+      "peers": false,
+      "width": 64,
+      "beta": 1.8,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "cycleLong": {
+      "length": 640,
+      "batch": 36,
+      "steps": 6000,
+      "seed": 77543,
+      "segment": 3072,
+      "peers": false,
+      "width": 64,
+      "beta": 2.0,
+      "cap": 17.0,
+      "aux": 0.14
+    },
+    "widecycle": {
+      "length": 512,
+      "batch": 48,
+      "steps": 6000,
+      "seed": 6138,
+      "segment": 3072,
+      "peers": false,
+      "width": 64,
+      "beta": 4.0,
+      "cap": 21.0,
+      "aux": 0.14
+    }
+  }
+}

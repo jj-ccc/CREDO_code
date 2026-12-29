@@ -1,0 +1,238 @@
+{
+  "proposals": {
+    "protect": {
+      "stable": true,
+      "peers": 3,
+      "rare": 6.0,
+      "target_min": 10.0,
+      "pad": 32,
+      "quiet": 0.0015
+    },
+    "delay": {},
+    "noise": {
+      "mult": 1.85,
+      "abs_min": 0.15,
+      "blend": 0.4,
+      "width": 24,
+      "allgood": true,
+      "density": 0.004,
+      "weight": 0.8,
+      "cap": 0.02,
+      "certainty": 0.7
+    },
+    "block": {
+      "allgood": true,
+      "density": 0.005,
+      "slow": true,
+      "maxerr": 0.36,
+      "weight": 1.0,
+      "blend": 0.9,
+      "certainty": 0.7
+    },
+    "row": {
+      "cut": 0.97
+    },
+    "excursion": {
+      "thr": 15.0
+    }
+  },
+  "learners": {
+    "steps": {
+      "mvae": 2400,
+      "temporal": 8400,
+      "temporal2": 11200,
+      "local": 9600,
+      "traj": 7200,
+      "traj2": 7200,
+      "noise2": 8000,
+      "context": 9600,
+      "context2": 9600
+    },
+    "timing": true,
+    "noise": true,
+    "projection": {
+      "prob": 0.9,
+      "alpha": 0.6
+    },
+    "ecg": {
+      "span": 12,
+      "width": 0.55
+    }
+  },
+  "alignment": {
+    "bridges": {
+      "steps": [
+        "ensemble"
+      ],
+      "rapid": [
+        "ensemble"
+      ],
+      "active": [
+        "far"
+      ]
+    },
+    "impute": {
+      "steps": {
+        "single": 1.0,
+        "multi": 0.2,
+        "rule": {
+          "precision": 1.0,
+          "distance": 0.5
+        }
+      },
+      "rapid": {
+        "single": 0.7,
+        "multi": 0.55,
+        "rule": {
+          "precision": 2.0
+        }
+      },
+      "active": {
+        "single": 0.2,
+        "multi": 0.2,
+        "rule": {
+          "method": "median"
+        }
+      }
+    },
+    "reviews": {
+      "rapid": {},
+      "steps": {
+        "refine": {
+          "level": 3,
+          "new": 0.65,
+          "steady": 0.55,
+          "upper": 0.35,
+          "lean": 0.35,
+          "amount": 0.7,
+          "check": 0.5
+        }
+      },
+      "active": {
+        "refine": {
+          "level": 3,
+          "new": 0.55,
+          "steady": 0.55,
+          "upper": 0.35,
+          "lean": 0.35,
+          "amount": 0.7
+        }
+      }
+    },
+    "cyclic": [
+      "cycle",
+      "cycleB",
+      "cycleC",
+      "cycleD",
+      "cycleE",
+      "cycleFast",
+      "cycleLong",
+      "widecycle"
+    ],
+    "blend": [
+      0.3,
+      0.6
+    ]
+  },
+  "timing": {
+    "review": {
+      "reliable": 0.67,
+      "min_scale": 0.35,
+      "accept": {
+        "rapid": [
+          0.35,
+          0.55
+        ],
+        "active": [
+          0.3,
+          0.6
+        ]
+      },
+      "trace": {
+        "eps": 0.0003,
+        "hop": 35
+      },
+      "rule": {
+        "maxprior": 0.001,
+        "score": 14.0,
+        "count": 3
+      },
+      "weights": [
+        0.57,
+        0.25
+      ]
+    },
+    "models": [
+      "clockA",
+      "clockB"
+    ],
+    "clock": {
+      "steps": {
+        "pool": "paired",
+        "mode": "tempered",
+        "bias": 6.0,
+        "start": 0.18,
+        "w": 0.45
+      },
+      "active": {
+        "pool": "paired",
+        "mode": "tempered",
+        "bias": 6.0,
+        "start": 0.18,
+        "w": 0.25
+      },
+      "rapid": {
+        "pool": "paired",
+        "mode": "tempered",
+        "bias": 1.5,
+        "start": 0.18,
+        "w": 0.2
+      },
+      "slow": {
+        "pool": "paired",
+        "mode": "tempered",
+        "bias": 1.5,
+        "start": 0.18,
+        "w": 0.3
+      }
+    }
+  },
+  "continuity": {
+    "common": {
+      "weak": 2.2,
+      "admit": 3.0,
+      "tol": 0.02
+    },
+    "aggregate": {
+      "steps": {
+        "names": [
+          "local",
+          "linked",
+          "smooth"
+        ],
+        "weight": 1.0
+      },
+      "busy": {
+        "names": [
+          "local",
+          "linked"
+        ],
+        "weight": 0.25
+      },
+      "idle": {
+        "names": [
+          "linked",
+          "pair1",
+          "pair2"
+        ],
+        "weight": 1.0
+      }
+    }
+  },
+  "spectral": {
+    "width": 321,
+    "agents": 0.35,
+    "cut": -0.1,
+    "power": 0.85
+  }
+}

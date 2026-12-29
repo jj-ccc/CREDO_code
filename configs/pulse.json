@@ -1,0 +1,15 @@
+{
+  "cross_record_alpha": {
+    "calibrated_on_119": 0.2,
+    "calibrated_on_118": 0.4
+  },
+  "projection": {
+    "baseline": true,
+    "sub": 0.2
+  },
+  "residual": {
+    "span": 12,
+    "width": 0.55
+  },
+  "sampling_rate": 360
+}

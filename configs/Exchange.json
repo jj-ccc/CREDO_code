@@ -1,0 +1,264 @@
+{
+  "initial": {
+    "alpha": 0.01,
+    "tau_abs": 0.95,
+    "rho_peel": 0.3,
+    "rpca": {
+      "lam_mult": 1.0,
+      "window": 24,
+      "k": 3.0,
+      "block": 8192
+    },
+    "a6_odds": [
+      2.0,
+      0.5
+    ],
+    "bypass_overlap": "short",
+    "bypass_spike": true,
+    "bypass_stair": true,
+    "configs": [
+      [
+        "centred",
+        0.2,
+        "generic",
+        "mask",
+        "soft"
+      ]
+    ],
+    "drop_types": [
+      "noise"
+    ],
+    "fill": true,
+    "pred_select": false
+  },
+  "candidate_scan": {
+    "a6_odds": [
+      2.0,
+      0.5
+    ],
+    "bypass_overlap": "short",
+    "bypass_spike": true,
+    "bypass_stair": true,
+    "drop_types": [],
+    "fill": true,
+    "pred_select": false,
+    "refine_bounds": true,
+    "null_long_share": true,
+    "null_t_nu": 3,
+    "configs": [
+      [
+        "centred",
+        0.01,
+        "generic",
+        "mask",
+        "soft"
+      ]
+    ]
+  },
+  "rowonly": {
+    "alpha": 0.01,
+    "tau_abs": 0.95,
+    "rho_peel": 0.3,
+    "rpca": {
+      "lam_mult": 1.0,
+      "window": 24,
+      "k": 3.0,
+      "block": 8192
+    },
+    "a6_odds": [
+      2.0,
+      0.5
+    ],
+    "bypass_overlap": "short",
+    "bypass_spike": true,
+    "bypass_stair": true,
+    "drop_types": [],
+    "fill": true,
+    "pred_select": false,
+    "refine_bounds": true,
+    "null_long_share": true,
+    "null_t_nu": 3,
+    "configs": [
+      [
+        "centred",
+        0.01,
+        "generic",
+        "mask",
+        "soft"
+      ]
+    ],
+    "judges": {
+      "w": {},
+      "row": true,
+      "row_src": "J123",
+      "row_thr": 0.5,
+      "row_only": true,
+      "row_max_len": 16,
+      "row_alpha": 0.05,
+      "row_frac": 0.5
+    },
+    "pullback_select": true,
+    "pullback_candidates": [
+      "fill",
+      "lin"
+    ],
+    "m1_fill_visible": true,
+    "s3_rowfill": {
+      "cands": [
+        "locquad",
+        "kf_llt",
+        "kf_var1"
+      ],
+      "margin": 0.1,
+      "min_holes": 30,
+      "min_runs": 30,
+      "n_plan": 600
+    },
+    "s3_rowsoft": {
+      "pool": "row",
+      "clip": 2.0
+    },
+    "s3_rowsplit": [
+      0.1,
+      0.01
+    ],
+    "d_rows": {
+      "chi2": {
+        "thr": 0.5
+      }
+    },
+    "d_fill": {
+      "cands": [
+        "lin",
+        "locquad",
+        "kf_var1",
+        "kf_llt"
+      ],
+      "margin": 0.3,
+      "half_tol": 1.05,
+      "s3_fallback": true
+    }
+  },
+  "q1": {
+    "alpha": 0.01,
+    "tau_abs": 0.95,
+    "rho_peel": 0.3,
+    "rpca": {
+      "lam_mult": 1.0,
+      "window": 24,
+      "k": 3.0,
+      "block": 8192
+    },
+    "a6_odds": [
+      2.0,
+      0.5
+    ],
+    "bypass_overlap": "short",
+    "bypass_spike": true,
+    "bypass_stair": true,
+    "drop_types": [],
+    "fill": true,
+    "pred_select": false,
+    "refine_bounds": true,
+    "null_long_share": true,
+    "null_t_nu": 3,
+    "configs": [
+      [
+        "centred",
+        0.01,
+        "generic",
+        "mask",
+        "soft"
+      ]
+    ],
+    "q1_only_missing": true,
+    "m1_fill_visible": true,
+    "s6": {
+      "stuck": {
+        "len_rule": "min8",
+        "min_cands": 5,
+        "max_p0": 0.16,
+        "res_p0": 0.07,
+        "n_seed": 60,
+        "nat_guard": {
+          "frac": 0.05,
+          "wr": 8.0
+        }
+      },
+      "mis": {
+        "cands": [
+          "lin",
+          "ghat",
+          "ridge",
+          "bridge"
+        ],
+        "v5_margin": 0.5
+      }
+    },
+    "scale_detect": {
+      "types": [
+        "drift"
+      ]
+    }
+  },
+  "fwide": {
+    "alpha": 0.01,
+    "tau_abs": 0.95,
+    "rho_peel": 0.3,
+    "rpca": {
+      "lam_mult": 1.0,
+      "window": 24,
+      "k": 3.0,
+      "block": 8192
+    },
+    "a6_odds": [
+      2.0,
+      0.5
+    ],
+    "bypass_overlap": "short",
+    "bypass_spike": true,
+    "bypass_stair": true,
+    "drop_types": [
+      "noise"
+    ],
+    "fill": true,
+    "pred_select": false,
+    "refine_bounds": true,
+    "null_long_share": true,
+    "configs": [
+      [
+        "centred",
+        0.4,
+        "generic",
+        "mask",
+        "soft"
+      ]
+    ],
+    "judges": {
+      "w": {
+        "J2": 1.0,
+        "J3": 1.0,
+        "J4": 1.0,
+        "J5": 1.0,
+        "J6": 1.0,
+        "J7": 1.0,
+        "J8": 1.0
+      },
+      "row": true,
+      "row_src": "J123",
+      "row_thr": 0.5,
+      "union": true,
+      "agree": false
+    },
+    "nat_veto": {
+      "theta": 0.0,
+      "g": 0.2,
+      "sys_k": 8,
+      "ml_z": 2.0,
+      "ml_kinds": [
+        "continuous",
+        "stair"
+      ]
+    }
+  }
+}

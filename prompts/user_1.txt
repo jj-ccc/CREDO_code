@@ -1,0 +1,1 @@
+There is one image below. Give: choice "1" (Version 1 is more like real data), "2" (Version 2 is more like real data) or "undecidable"; confidence "low", "medium" or "high"; and a rationale of at most 40 words. Answer with JSON only.
