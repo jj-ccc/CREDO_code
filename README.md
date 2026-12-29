@@ -60,21 +60,23 @@ Track A uses whole-row Gaussian perturbations with independent Python and NumPy 
 
 ## Full multi-agent runs
 
-Use a CUDA environment for the cleaner. Install the CUDA build of PyTorch appropriate for your hardware. Serve [Qwen3-VL-32B-Instruct-FP8](https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct-FP8) through the included worker in a separate vLLM environment. Set `CREDO_QUEUE` to the same shared directory in both shells. The cleaner uses [Chronos-2](https://huggingface.co/amazon/chronos-2). Local model paths can be set with `CREDO_VLM` and `CREDO_CHRONOS`.
+Use a CUDA environment for the cleaner. Install the CUDA build of PyTorch appropriate for your hardware. Serve [Qwen3-VL-32B-Instruct-FP8](https://huggingface.co/Qwen/Qwen3-VL-32B-Instruct-FP8) through the included worker in a separate vLLM environment. The verification run used vLLM 0.34.0 on a 48 GB GPU. Set `CREDO_QUEUE` to the same shared directory in both shells. The cleaner uses [Chronos-2](https://huggingface.co/amazon/chronos-2). Local model paths can be set with `CREDO_VLM` and `CREDO_CHRONOS`.
 
 ```bash
 # Vision worker, its own environment and device
 export CREDO_QUEUE="$PWD/runs/vision"
-CUDA_VISIBLE_DEVICES=0 python -m credo.manifold.part_a.vlm_client --serve --root "$CREDO_QUEUE" --max-model-len 4096 --max-num-seqs 3 --mm-profile-size 1280x960 --enforce-eager --batch 12
+CUDA_VISIBLE_DEVICES=0 python -m credo.manifold.part_a.vlm_client --serve --root "$CREDO_QUEUE" --max-model-len 4096 --max-num-seqs 3 --limit-mm-per-prompt image=2 --gpu-memory-utilization 0.92 --mm-profile-size 1280x960 --enforce-eager --batch 12
 ```
 
 ```bash
 # Cleaner, in the main environment
 export CREDO_QUEUE="$PWD/runs/vision"
-export CUBLAS_WORKSPACE_CONFIG=:4096:8
+source scripts/paper_env.sh
 CUDA_VISIBLE_DEVICES=1 python -m credo runs/mixed/dirty.npy --source ETTh1 --key B/ETTh1/mixed_r20/test_100 --out runs/mixed/fit
 python -m credo.evaluate --track B --clean data/ETTh1.csv --observed runs/mixed/dirty.npy --restored runs/mixed/fit/repaired.npy --fam runs/mixed/fam.npy --flags runs/mixed/fit/flags.npy
 ```
+
+On Linux x86-64 with AVX2, source [the paper environment](scripts/paper_env.sh) in the cleaner shell before starting Python. The original runs fixed NumPy, Numba, BLAS and PyTorch CPU dispatch. Different numerical kernels can change tied ranks, anchor membership and later predictions. Use a fresh output folder when changing this setting. Small differences can remain across GPU models or software versions.
 
 For the whole-row example use `python -m credo runs/row/dirty.npy --source Exchange --key A/Exchange/r0.200/seed_1 --out runs/row/fit`. Use a separate output directory per input. Repeating a command reuses completed stages in that directory. A fresh directory starts a new run. The worker exits when it sees `STOP` inside its `vlm_service` directory.
 
